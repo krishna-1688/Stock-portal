@@ -8,6 +8,7 @@ import AdminBottomNav from '../../components/layout/AdminBottomNav'
 import { useAuth } from '../../context/authContext'
 import { loadDraft, saveDraft, clearDraft } from '../../utils/drafts'
 import { logWhatsappOrder } from '../../services/orderService'
+import DemoWhatsAppSheet from '../../components/demo/DemoWhatsAppSheet'
 
 const UNITS = ['pcs','carton','dozen','half dozen','kg','gm','litre','ml','pack','box','bag']
 const saveOrder  = (id, o) => saveDraft('order_draft', id, o)
@@ -24,7 +25,7 @@ function ProductRow({ product, stockQty, order, onChange }) {
   const stockVal  = hasStock ? stockQty : '—'
 
   return (
-    <div className={`flex items-center px-4 py-3 gap-3 border-b border-slate-50 last:border-0 ${isOrdered ? 'bg-brand-50/40' : ''}`}>
+    <div data-tour="order-row" className={`flex items-center px-4 py-3 gap-3 border-b border-slate-50 last:border-0 ${isOrdered ? 'bg-brand-50/40' : ''}`}>
       <div className={`font-medium text-xs min-w-[28px] text-center py-1 px-1.5 rounded-md ${
         hasStock && stockQty === 0 ? 'bg-red-100 text-red-700' :
         hasStock && stockQty <= 5 ? 'bg-amber-100 text-amber-700' :
@@ -62,6 +63,9 @@ export default function AgencyDetail() {
   const [toast, setToast]       = useState('')
   const [search, setSearch]     = useState('')
   const [showPreview, setShowPreview] = useState(false)
+  const [demoSheet, setDemoSheet] = useState(false)
+  // In the public demo the agencies have a dummy number, so the order goes to the visitor's own WhatsApp.
+  const isDemo = user?.shopCode === 'demo'
   const agencyNameFromState = location.state?.agencyName
 
   useEffect(() => {
@@ -93,20 +97,20 @@ export default function AgencyDetail() {
 
   const showToast = msg => { setToast(msg); setTimeout(()=>setToast(''), 3000) }
 
-  const handleSendWhatsApp = () => {
+  const handleSendWhatsApp = (toNumber) => {
     if (orderedItems.length === 0) { showToast('Add at least one product to order.'); return }
-    const waNumber = agency?.whatsapp_number
+    const waNumber = typeof toNumber === 'string' ? toNumber : agency?.whatsapp_number
     if (!waNumber) { showToast('No WhatsApp number set.'); return }
     const date       = new Date().toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'})
     const agencyName = agency?.name ?? agencyNameFromState ?? 'Agency'
     const lines      = orderedItems.map(i=>`• ${i.name} — ${i.qty} ${i.unit}`).join('\n')
-    const message    = `🛒 *Order from ${shopName}*\n📅 ${date}\n🏪 ${agencyName}\n\n${lines}\n\nThank you!`
+    const message    = `🛒 *Order from ${shopName}*\n📅 ${date}\n🏪 ${agencyName}\n\n${lines}\n\nThank you!` + (isDemo ? '\n\n_Sent from the Stock Portal demo_' : '')
     // Start saving to order history first, then open WhatsApp in the same click
     // (opening after an await gets blocked as a popup on phones).
     const logged = logWhatsappOrder(agencyId, orderedItems, message)
     window.open(`https://wa.me/${waNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener')
     clearOrder(agencyId); setOrder({}); setShowPreview(false)
-    showToast('Order sent on WhatsApp!')
+    showToast(isDemo ? 'WhatsApp is open. Tap send to get your order.' : 'Order sent on WhatsApp!')
     logged.catch(() => showToast("Order sent, but it couldn't be saved to order history."))
   }
 
@@ -118,7 +122,7 @@ export default function AgencyDetail() {
   // Build WA message preview
   const date    = new Date().toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'})
   const msgLines = orderedItems.map(i=>`• ${i.name} — ${i.qty} ${i.unit}`).join('\n')
-  const previewMsg = `🛒 *Order from ${shopName}*\n📅 ${date}\n🏪 ${displayName}\n\n${msgLines}\n\nThank you!`
+  const previewMsg = `🛒 *Order from ${shopName}*\n📅 ${date}\n🏪 ${displayName}\n\n${msgLines}\n\nThank you!` + (isDemo ? '\n\n_Sent from the Stock Portal demo_' : '')
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -208,7 +212,7 @@ export default function AgencyDetail() {
               <button onClick={() => setShowPreview(true)} className="ml-auto text-xs font-medium text-slate-500 hover:text-slate-700 underline">Preview message</button>
             </div>
           )}
-          <button onClick={totalItems > 0 ? () => setShowPreview(true) : undefined}
+          <button onClick={totalItems > 0 ? () => setShowPreview(true) : undefined} data-tour="send-order" data-qty={totalQty}
             className={`w-full py-4 rounded-2xl font-medium text-sm flex items-center justify-center gap-3 transition-all active:scale-[0.98] ${totalItems > 0 ? 'bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-lg shadow-green-500/20' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>
             <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current shrink-0">
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
@@ -231,7 +235,7 @@ export default function AgencyDetail() {
               </button>
             </div>
             <p className="text-xs text-slate-400 mb-2">Message that will be sent to {displayName}</p>
-            <div className="bg-[#F0FFF4] border border-green-200 rounded-2xl p-4 font-mono text-xs text-slate-800 leading-relaxed whitespace-pre-wrap mb-4 max-h-64 overflow-y-auto">
+            <div data-tour="preview" className="bg-[#F0FFF4] border border-green-200 rounded-2xl p-4 font-mono text-xs text-slate-800 leading-relaxed whitespace-pre-wrap mb-4 max-h-64 overflow-y-auto">
               {previewMsg}
             </div>
             <div className="flex gap-3">
@@ -239,7 +243,7 @@ export default function AgencyDetail() {
                 className="flex-1 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
                 Edit order
               </button>
-              <button onClick={handleSendWhatsApp}
+              <button onClick={isDemo ? () => setDemoSheet(true) : handleSendWhatsApp} data-tour="open-whatsapp"
                 className="flex-1 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-medium transition-colors flex items-center justify-center gap-2">
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
@@ -256,6 +260,15 @@ export default function AgencyDetail() {
           <span className="text-brand-400">✓</span> {toast}
         </div>
       )}
+
+      <DemoWhatsAppSheet open={demoSheet}
+        onSend={number => {
+          handleSendWhatsApp(number)
+          setDemoSheet(false)
+          window.dispatchEvent(new Event('sp:demo-wa-sent'))
+        }}
+        onSkip={() => { setDemoSheet(false); setShowPreview(false); window.dispatchEvent(new Event('sp:demo-wa-skip')) }}
+        onClose={() => { setDemoSheet(false); window.dispatchEvent(new Event('sp:demo-wa-close')) }} />
 
       <AdminBottomNav />
     </div>

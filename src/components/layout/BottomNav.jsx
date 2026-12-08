@@ -3,7 +3,7 @@ import { useAuth } from '../../context/authContext'
 
 function NavItem({ to, label, icon }) {
   return (
-    <NavLink to={to} className={({ isActive }) =>
+    <NavLink to={to} data-tour={`nav-${label.toLowerCase()}`} className={({ isActive }) =>
       `flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all ${isActive ? 'text-brand-600' : 'text-slate-400 hover:text-slate-600'}`
     }>
       {icon}

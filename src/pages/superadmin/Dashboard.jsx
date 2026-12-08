@@ -93,7 +93,7 @@ export default function SuperDashboard() {
         <p className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-3">Manage</p>
         <div className="flex flex-col gap-2 mb-6">
           {manageItems.map(item => (
-            <button key={item.path} onClick={() => navigate(item.path)}
+            <button key={item.path} onClick={() => navigate(item.path)} data-tour={`manage-${item.label.toLowerCase()}`}
               className="group bg-white rounded-2xl border border-slate-100 px-4 py-3.5 flex items-center gap-3 shadow-sm hover:shadow-md active:scale-[0.98] transition-all w-full text-left">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: item.color + '15' }}>
                 <svg className="w-4 h-4" style={{ color: item.color }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -115,7 +115,7 @@ export default function SuperDashboard() {
         <p className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-3">Reports</p>
         <div className="flex flex-col gap-2">
           {reportItems.map(item => (
-            <button key={item.path} onClick={() => navigate(item.path)}
+            <button key={item.path} onClick={() => navigate(item.path)} data-tour={`report-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
               className="group bg-white rounded-2xl border border-slate-100 px-4 py-3.5 flex items-center gap-3 shadow-sm hover:shadow-md active:scale-[0.98] transition-all w-full text-left">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: item.color + '15' }}>
                 <svg className="w-4 h-4" style={{ color: item.color }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
