@@ -196,7 +196,7 @@ export const CHAPTERS = {
 }
 
 // WhatsApp number (with country code, digits only) that "Get Stock Portal for my shop" opens.
-// Set VITE_SALES_WHATSAPP in Vercel; the button is hidden while it is empty.
-export const SALES_WHATSAPP = (import.meta.env.VITE_SALES_WHATSAPP ?? '').replace(/\D/g, '')
+// VITE_SALES_WHATSAPP overrides it; set it to a blank space to hide the button.
+export const SALES_WHATSAPP = (import.meta.env.VITE_SALES_WHATSAPP ?? '917010526681').replace(/\D/g, '')
 export const salesLink = () =>
   `https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent('Hi, I tried the Stock Portal demo and I would like it for my shop.')}`
