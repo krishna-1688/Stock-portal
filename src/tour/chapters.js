@@ -69,7 +69,8 @@ export const CHAPTERS = {
       text: "That's all your staff do: open an agency, count, submit. Now see what you get as the owner.",
       actions: [
         { label: 'Continue as the owner', go: 'chapter:owner', primary: true },
-        { label: 'Exit the guide', go: 'exit' },
+        { label: 'Explore all features', go: 'explore' },
+        { label: 'Exit guide', go: 'exit' },
       ],
     },
   },
@@ -142,7 +143,7 @@ export const CHAPTERS = {
       actions: [
         { label: 'Get Stock Portal for my shop', go: 'sales', primary: true },
         { label: 'See shop setup (3 steps)', go: 'chapter:setup' },
-        { label: 'Explore on my own', go: 'exit' },
+        { label: 'Explore all features', go: 'explore' },
       ],
     },
   },
@@ -188,7 +189,7 @@ export const CHAPTERS = {
       actions: [
         { label: 'Get Stock Portal for my shop', go: 'sales', primary: true },
         { label: 'Watch again from the start', go: 'chapter:staff' },
-        { label: 'Explore on my own', go: 'exit' },
+        { label: 'Explore all features', go: 'explore' },
       ],
     },
   },

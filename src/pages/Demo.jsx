@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/authContext'
-import { useTour } from '../tour/tourContext'
+import { useTour, hasSeenGuide } from '../tour/tourContext'
 import Alert from '../components/ui/alert'
 
 // Public demo shop "Demo Mart" (db/005). Shared by everyone, resets nightly.
@@ -49,13 +49,19 @@ export default function Demo() {
   const [error, setError] = useState('')
   const autostarted = useRef(false)
 
-  // /demo?tour=1 (the link in the video and WhatsApp messages) starts the guide straight away.
+  // The guide is the default: /demo opens it with a welcome card, unless this device has already
+  // exited it. /demo?tour=1 (the link in the video) always opens it; /demo?explore=1 never does.
+  const exploring = !!params.get('explore')
   useEffect(() => {
-    if (params.get('tour') && !autostarted.current && !tour.active) {
-      autostarted.current = true
-      tour.start('staff')
-    }
-  }, [params, tour])
+    if (autostarted.current || tour.active || exploring) return
+    autostarted.current = true
+    if (params.get('tour') || !hasSeenGuide()) tour.start('staff', {}, { welcome: true })
+  }, [params, tour, exploring])
+
+  // "Explore all features" lands on the list of roles and what each can do.
+  useEffect(() => {
+    if (exploring) setTimeout(() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+  }, [exploring])
 
   const enter = async (username) => {
     setBusy(username); setError('')
@@ -82,7 +88,7 @@ export default function Demo() {
             A real demo shop with agencies and products. We'll show you every tap, on your own phone.
           </p>
 
-          <button onClick={() => tour.start('staff')} disabled={!!busy}
+          <button onClick={() => tour.start('staff', {}, { skipIntro: true })} disabled={!!busy}
             className="mt-7 w-full max-w-sm mx-auto flex items-center justify-center gap-3 bg-lime-300 hover:bg-lime-200 text-slate-900 py-4 rounded-2xl text-base font-semibold shadow-xl shadow-black/20 active:scale-[0.98] transition-all">
             <span className="w-8 h-8 rounded-full bg-slate-900 text-lime-300 flex items-center justify-center">
               <svg className="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
@@ -105,7 +111,7 @@ export default function Demo() {
 
       <div className="max-w-lg lg:max-w-4xl mx-auto px-4 -mt-12 pb-12">
         {error && <div className="mb-4"><Alert type="error" message={error} /></div>}
-        <p className="text-xs font-semibold text-white/80 uppercase tracking-widest mb-3 px-1 relative">Or explore on your own</p>
+        <p id="explore" className="text-xs font-semibold text-white/80 uppercase tracking-widest mb-3 px-1 relative scroll-mt-4">Or explore all features yourself</p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {ROLES.map((r) => (
             <div key={r.username} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col relative overflow-hidden">

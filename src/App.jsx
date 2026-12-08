@@ -64,16 +64,19 @@ function DemoBanner() {
   const { pathname } = useLocation()
   const tour = useTour()
   if (user?.shopCode !== 'demo' || pathname === '/demo') return null
-  const switchRole = async () => { tour.stop(); await logout(); navigate('/demo') }
+  const switchRole = async () => { tour.stop(); await logout(); navigate('/demo?explore=1') }
   return (
     <div className="bg-amber-50 border-b border-amber-100 text-amber-800 text-xs">
       <div className="max-w-lg mx-auto px-4 py-2 flex items-center gap-2">
-        <span className="font-medium">Demo shop</span>
-        <span className="text-amber-700/80 truncate">Resets nightly</span>
+        <span className="font-medium whitespace-nowrap">Demo shop</span>
+        <span className="text-amber-700/80 truncate hidden min-[400px]:inline">Resets nightly</span>
         {!tour.active && (
           <button onClick={() => tour.start(chapterForRole(user.role))}
-            className="ml-auto shrink-0 font-semibold bg-amber-500 text-white rounded-full px-3 py-1 flex items-center gap-1">
-            <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg> Show me how
+            className="ml-auto shrink-0 font-semibold text-[13px] bg-brand-600 hover:bg-brand-700 text-white rounded-full pl-1.5 pr-3.5 py-1.5 flex items-center gap-1.5 shadow-sm">
+            <span className="w-5 h-5 rounded-full bg-lime-300 text-slate-900 flex items-center justify-center">
+              <svg className="w-2.5 h-2.5 ml-px" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+            Show me how
           </button>
         )}
         <button onClick={switchRole} className={`${tour.active ? 'ml-auto' : ''} shrink-0 font-medium underline underline-offset-2`}>Switch role</button>

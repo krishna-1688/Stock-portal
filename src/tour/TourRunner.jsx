@@ -51,7 +51,7 @@ export default function TourRunner() {
 
   // ── switching phone (role) and opening the chapter's first page ──────────────
   useEffect(() => {
-    if (tour.phase !== 'boot') return
+    if (tour.phase !== 'boot') { booting.current = null; return }
     const key = `${tour.chapter}`
     if (booting.current === key) return
     booting.current = key
@@ -62,11 +62,10 @@ export default function TourRunner() {
           await login(chapter.user, DEMO_PASSWORD)
         }
         navigate(chapter.start)
-        setTour(t => (t ? { ...t, phase: 'intro' } : t))
+        // only move on from 'boot' once, even if this effect ran twice
+        setTour(t => (t?.phase === 'boot' ? { ...t, phase: t.skipIntro ? 'step' : 'intro', skipIntro: false } : t))
       } catch (e) {
-        setTour(t => (t ? { ...t, phase: 'error', error: e.message } : t))
-      } finally {
-        booting.current = null
+        setTour(t => (t?.phase === 'boot' ? { ...t, phase: 'error', error: e.message } : t))
       }
     })()
   }, [tour.phase, tour.chapter, chapter, user, login, logout, navigate, setTour])
@@ -144,9 +143,15 @@ export default function TourRunner() {
     return () => window.removeEventListener('click', onClick, true)
   }, [step, el, complete, patchCtx])
 
+  // A 'route' step is done when the visitor moves from the step's own screen to the next one.
+  // (Arming on the step's screen first stops Back from bouncing straight forward again.)
+  const armed = useRef(null)
+  useEffect(() => { armed.current = null }, [stepKey]) // every visit to a step starts unarmed
   useEffect(() => {
-    if (step?.wait.type === 'route' && step.wait.test.test(pathname)) complete()
-  }, [step, pathname, complete])
+    if (step?.wait.type !== 'route') return
+    if (step.at.test(pathname)) armed.current = stepKey
+    else if (armed.current === stepKey && step.wait.test.test(pathname)) complete()
+  }, [step, stepKey, pathname, complete])
 
   const changeStart = useRef({})
   useEffect(() => {
@@ -180,8 +185,10 @@ export default function TourRunner() {
 
   // ── buttons ──────────────────────────────────────────────────────────────────
   const goChapter = id => setTour(t => ({ chapter: id, idx: 0, phase: 'boot', ctx: t?.ctx ?? {} }))
+  const explore = () => { stop(); navigate('/demo?explore=1') }
   const runAction = action => {
     if (action === 'exit') return stop()
+    if (action === 'explore') return explore()
     if (action === 'sales') { window.open(salesLink(), '_blank', 'noopener'); return }
     if (action.startsWith('chapter:')) goChapter(action.slice(8))
   }
@@ -199,6 +206,15 @@ export default function TourRunner() {
   const shaking = shake.key === stepKey ? shake.n : 0
 
   // ── drawing ──────────────────────────────────────────────────────────────────
+  if (tour.phase === 'welcome') {
+    return <CenterCard icon="▶" kicker="Guided demo · about 2 minutes" title="See how Stock Portal works"
+      text="First you count stock as your staff. Then you order on WhatsApp as the owner. We'll show you every tap."
+      actions={[
+        { label: 'Start the guide', primary: true, onClick: () => setTour(t => ({ ...t, phase: 'boot', skipIntro: true })) },
+        { label: 'Explore all features', onClick: explore },
+        { label: 'Exit guide', onClick: stop },
+      ]} />
+  }
   if (tour.phase === 'boot') {
     return <CenterCard kicker={chapter.label} title={`Opening the ${chapter.id === 'staff' ? "staff's" : "owner's"} phone…`} busy />
   }
@@ -209,7 +225,11 @@ export default function TourRunner() {
   if (tour.phase === 'intro') {
     const i = chapter.intro
     return <CenterCard icon={chapter.id === 'staff' ? '1' : chapter.id === 'owner' ? '2' : '⚙'} kicker={i.kicker} title={i.title} text={resolve(i.text, ctx)}
-      actions={[{ label: i.button, primary: true, onClick: () => setTour(t => ({ ...t, phase: 'step', idx: 0 })) }, { label: 'Exit the guide', onClick: stop }]} />
+      actions={[
+        { label: i.button, primary: true, onClick: () => setTour(t => ({ ...t, phase: 'step', idx: 0 })) },
+        { label: 'Explore all features', onClick: explore },
+        { label: 'Exit guide', onClick: stop },
+      ]} />
   }
   if (tour.phase === 'outro') {
     const o = chapter.outro
@@ -271,9 +291,9 @@ export default function TourRunner() {
                 <span key={i} className={`h-1.5 rounded-full transition-all ${i < tour.idx ? 'w-1.5 bg-brand-500' : i === tour.idx ? 'w-4 bg-brand-600' : 'w-1.5 bg-slate-200'}`} />
               ))}
             </div>
-            <button onClick={stop} aria-label="Exit the guide"
-              className="ml-auto w-8 h-8 -mr-1 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            <button onClick={stop}
+              className="ml-auto -mr-1 shrink-0 text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-full px-3 py-1.5">
+              Exit guide
             </button>
           </div>
 
@@ -295,9 +315,12 @@ export default function TourRunner() {
             </>
           )}
 
-          <div className="flex items-center gap-2 mt-3">
+          <div className="flex items-center gap-1 mt-3 -ml-2">
             {tour.idx > 0 && !step.noBack && onPage && !done && (
               <button onClick={back} className="text-sm font-medium text-slate-500 hover:text-slate-700 px-2 py-2">← Back</button>
+            )}
+            {!done && (
+              <button onClick={explore} className="text-sm font-medium text-brand-600 hover:text-brand-700 px-2 py-2">Explore all features</button>
             )}
             <div className="ml-auto flex gap-2">
               {!onPage && (

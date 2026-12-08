@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { TourContext } from './tourContext'
+import { TourContext, markGuideSeen } from './tourContext'
 
 // The guide's screens are loaded only when someone starts it, so real shops never download them.
 const TourRunner = lazy(() => import('./TourRunner.jsx'))
@@ -15,8 +15,11 @@ export default function TourProvider({ children }) {
     try { if (tour) sessionStorage.setItem(KEY, JSON.stringify(tour)); else sessionStorage.removeItem(KEY) } catch { /* private mode */ }
   }, [tour])
 
-  const start = useCallback((chapter = 'staff', ctx = {}) => setTour({ chapter, idx: 0, phase: 'boot', ctx }), [])
-  const stop = useCallback(() => setTour(null), [])
+  // welcome: show the "See how it works" card first (the default when /demo opens).
+  // skipIntro: go straight to the first step after switching phone.
+  const start = useCallback((chapter = 'staff', ctx = {}, { welcome = false, skipIntro = false } = {}) =>
+    setTour({ chapter, idx: 0, phase: welcome ? 'welcome' : 'boot', skipIntro, ctx }), [])
+  const stop = useCallback(() => { markGuideSeen(); setTour(null) }, [])
   const value = useMemo(() => ({ active: !!tour, tour, setTour, start, stop }), [tour, start, stop])
 
   return (
