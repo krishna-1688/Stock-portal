@@ -36,7 +36,9 @@
 
 ## Try it
 
-**[stock-portal-kappa.vercel.app/demo](https://stock-portal-kappa.vercel.app/demo)**: pick a role and you're in. No sign-up.
+**[stock-portal-kappa.vercel.app/demo](https://stock-portal-kappa.vercel.app/demo)**: tap **Show me how it works** for a
+2-minute guided tour (it highlights each button and waits for you to tap it), or pick a role and explore. No sign-up.
+Link straight to the guide with [`/demo?tour=1`](https://stock-portal-kappa.vercel.app/demo?tour=1).
 
 You'll be working in **Demo Mart**, a sample shop with 7 supplier agencies, 54 products and
 10 days of stock history.
@@ -51,7 +53,8 @@ You'll be working in **Demo Mart**, a sample shop with 7 supplier agencies, 54 p
 by step, with what you should see at each step.
 
 > The demo is shared by everyone and **resets every night**. User management is read-only, adding
-> data is capped, and WhatsApp orders go to a dummy number. It works best on a phone, and you can
+> data is capped, and agencies have a dummy WhatsApp number. When you send an order, the demo offers to open it
+> on your own WhatsApp instead; that number is never saved. It works best on a phone, and you can
 > install it from the browser menu (**Add to Home screen**) to use it like an app.
 
 ## Screenshots
@@ -134,7 +137,7 @@ You need Node 20+ and a Supabase project (the free tier is fine).
 git clone https://github.com/krishna-1688/Stock-portal.git
 cd Stock-portal
 npm ci
-cp .env.example .env    # set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+cp .env.example .env    # set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (optional: VITE_SALES_WHATSAPP)
 npm run dev             # http://localhost:5173
 ```
 
@@ -183,6 +186,7 @@ src/
     staff/ admin/ superadmin/   screens for each shop role
     platform/                   owner console (separate login)
     Login.jsx  Demo.jsx         sign in · public demo picker
+  tour/                         guided demo (demo shop only, loaded on demand)
   services/                     one file per area; every call is supabase.rpc(...)
   context/authContext.jsx       session, current user and shop
   utils/                        session storage, per-user drafts

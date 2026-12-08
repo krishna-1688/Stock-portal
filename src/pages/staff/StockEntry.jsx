@@ -14,7 +14,7 @@ const clearDraft = (id) => clearStoredDraft('stock_draft', id)
 
 function QtyInput({ value, onChange }) {
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5" data-tour="qty">
       <button onClick={() => onChange(Math.max(0, (value||0) - 1))}
         className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-90 transition-all flex items-center justify-center shrink-0">
         <svg className="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4"/></svg>
@@ -227,7 +227,7 @@ export default function StockEntry() {
           <div className="fixed bottom-16 left-0 right-0 z-30 px-4 pb-2 pt-4"
             style={{ background: 'linear-gradient(to top, #f8fafc 70%, transparent)' }}>
             <div className="max-w-2xl mx-auto">
-              <button onClick={() => setConfirmOpen(true)} disabled={submitting}
+              <button onClick={() => setConfirmOpen(true)} disabled={submitting} data-tour="submit-stock" data-total={totalQty}
                 className="w-full flex items-center justify-between px-5 py-4 rounded-2xl text-white font-medium text-sm bg-brand-600 hover:bg-brand-700 shadow-lg shadow-brand-600/25 active:scale-[0.98] transition-all">
                 <span>{isAlreadySubmitted ? 'Resubmit Stock' : 'Submit Stock'}</span>
                 <span className="text-white/70 text-sm">{filledCount}/{products.length} filled</span>
@@ -256,7 +256,7 @@ export default function StockEntry() {
             </div>
             <div className="flex gap-3">
               <Button variant="secondary" fullWidth onClick={() => setConfirmOpen(false)} disabled={submitting}>Cancel</Button>
-              <Button variant="primary" fullWidth onClick={handleSubmit} loading={submitting}>{isAlreadySubmitted ? 'Resubmit' : 'Confirm'}</Button>
+              <Button variant="primary" fullWidth onClick={handleSubmit} loading={submitting} data-tour="confirm-submit">{isAlreadySubmitted ? 'Resubmit' : 'Confirm'}</Button>
             </div>
           </div>
         </Modal>

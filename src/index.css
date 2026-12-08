@@ -15,3 +15,22 @@ input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button { opacity: 1; }
 
 * { -webkit-font-smoothing: antialiased; }
+
+/* ── Guided demo (src/tour) ─────────────────────────────────────────────── */
+@keyframes sp-tour-pulse { 0% { box-shadow: 0 0 0 0 rgba(190, 242, 100, 0.75) } 70% { box-shadow: 0 0 0 16px rgba(190, 242, 100, 0) } 100% { box-shadow: 0 0 0 0 rgba(190, 242, 100, 0) } }
+@keyframes sp-tour-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+@keyframes sp-tour-bob-up { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(10px) } }
+@keyframes sp-tour-in { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+@keyframes sp-tour-pop { 0% { opacity: 0; transform: scale(0.85) } 60% { opacity: 1; transform: scale(1.04) } 100% { transform: scale(1) } }
+@keyframes sp-tour-shake { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-8px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-5px) } 80% { transform: translateX(5px) } }
+@keyframes sp-tour-blink { 0%, 100% { opacity: 1 } 50% { opacity: 0.25 } }
+.sp-tour-ring { animation: sp-tour-pulse 1.6s ease-out infinite; transition: border-color 0.2s }
+.sp-tour-bob-down { animation: sp-tour-bob 1s ease-in-out infinite }
+.sp-tour-bob-up { animation: sp-tour-bob-up 1s ease-in-out infinite }
+.sp-tour-in { animation: sp-tour-in 0.35s ease-out both }
+.sp-tour-pop { animation: sp-tour-pop 0.45s ease-out both }
+.sp-tour-shake { animation: sp-tour-shake 0.4s ease-in-out }
+.sp-tour-blink { animation: sp-tour-blink 1.2s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) {
+  .sp-tour-ring, .sp-tour-bob-down, .sp-tour-bob-up, .sp-tour-in, .sp-tour-pop, .sp-tour-shake, .sp-tour-blink { animation: none }
+}

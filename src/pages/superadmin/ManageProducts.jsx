@@ -554,6 +554,7 @@ export default function ManageProducts() {
           {/* Add split button */}
           <div className="relative">
             <button
+              data-tour="add-product"
               onClick={() => setAddMenuOpen(v => !v)}
               className="flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm shadow-brand-600/30 active:scale-95"
             >

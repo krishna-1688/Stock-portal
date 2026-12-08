@@ -19,7 +19,7 @@ export default function AdminBottomNav() {
           {ADMIN_NAV.map(item => {
             const active = path === item.path
             return (
-              <button key={item.path} onClick={() => navigate(item.path)}
+              <button key={item.path} onClick={() => navigate(item.path)} data-tour={`nav-${item.label.toLowerCase()}`}
                 className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all duration-150 ${active ? 'text-brand-600' : 'text-slate-400 hover:text-slate-600'}`}>
                 {item.icon}
                 <span className={`text-[10px] font-medium ${active ? 'text-brand-600' : 'text-slate-400'}`}>{item.label}</span>

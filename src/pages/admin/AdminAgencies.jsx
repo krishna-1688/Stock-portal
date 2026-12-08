@@ -52,7 +52,7 @@ export default function AdminAgencies() {
         ) : (
           <div className="flex flex-col gap-2">
             {filtered.map((a, i) => (
-              <button key={a.id} onClick={() => navigate(`/admin/agencies/${a.id}`, { state: { agencyName: a.name } })}
+              <button key={a.id} data-tour="agency" data-tour-id={a.id} data-tour-name={a.name} onClick={() => navigate(`/admin/agencies/${a.id}`, { state: { agencyName: a.name } })}
                 className="group bg-white rounded-2xl border border-slate-100 px-4 py-3.5 flex items-center gap-3 shadow-sm hover:shadow-md active:scale-[0.98] transition-all w-full text-left">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-semibold shrink-0" style={{ background: PALETTE[i % PALETTE.length] }}>
                   {initials(a.name)}

@@ -81,7 +81,7 @@ export default function AgencyList() {
               <p className="text-xs font-medium text-slate-400 uppercase tracking-widest px-1 mb-3">Select Agency</p>
               <div className="flex flex-col gap-2">
                 {agencies.map((agency, i) => (
-                  <button key={agency.id}
+                  <button key={agency.id} data-tour="agency" data-tour-id={agency.id} data-tour-name={agency.name}
                     onClick={() => navigate(`/staff/agencies/${agency.id}`, { state: { agencyName: agency.name } })}
                     className="bg-white border border-slate-100 rounded-2xl px-4 py-3.5 flex items-center gap-3 shadow-sm hover:shadow-md active:scale-[0.98] transition-all w-full text-left">
                     <div className="w-4 h-full absolute left-0 top-0 bottom-0 rounded-l-2xl" style={{ background: PALETTE[i % PALETTE.length], width: 4 }} />
