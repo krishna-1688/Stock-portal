@@ -40,3 +40,10 @@ export const removePushSubscription = async (endpoint) =>
 // Public key the browser needs to subscribe (null until the sender is set up).
 export const getPushPublicKey = async () =>
   unwrap(await supabase.rpc('get_push_public_key', { p_token: getToken() }))
+
+// { name, day, enabled, time: 'HH:MM', quote: { verse, meaning, source } }
+export const getMorning = async () =>
+  unwrap(await supabase.rpc('get_morning', { p_token: getToken() }))
+
+export const setMorning = async (time, enabled) =>
+  unwrap(await supabase.rpc('set_morning', { p_token: getToken(), p_time: time, p_enabled: enabled }))

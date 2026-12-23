@@ -10,6 +10,7 @@ await db.exec(fs.readFileSync(`${ROOT}db/001_multi_tenant.sql`, 'utf8'))
 await db.exec(fs.readFileSync(`${ROOT}db/003_whatsapp_orders_and_hardening.sql`, 'utf8'))
 await db.exec(fs.readFileSync(`${ROOT}db/005_demo_shop_and_ip_rate_limit.sql`, 'utf8'))
 await db.exec(fs.readFileSync(`${ROOT}db/006_restock_reminders_push.sql`, 'utf8'))
+await db.exec(fs.readFileSync(`${ROOT}db/008_morning_quote.sql`, 'utf8'))
 const fns = {}
 for (const r of (await db.query(`select proname, proargnames, proargmodes, pronargdefaults, pronargs from pg_proc where pronamespace='public'::regnamespace`)).rows) {
   const names = (r.proargnames ?? []).filter((_, i) => !r.proargmodes || ['i', 'b'].includes(r.proargmodes[i]))

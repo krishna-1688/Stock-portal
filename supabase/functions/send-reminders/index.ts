@@ -1,4 +1,4 @@
-// Sends the restock reminders that are due. Called every 5 minutes by pg_cron
+// Sends the restock reminders and good-morning quotes that are due. Called every 5 minutes by pg_cron
 // (see db/README.md). The database decides what is due and claims each reminder
 // once per day (claim_due_reminders); this function only delivers the pushes.
 //
@@ -14,6 +14,7 @@ import webpush from 'web-push'
 const DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 type Sub = { endpoint: string; p256dh: string; auth: string }
+type Morning = { user_name: string; quote: { verse: string | null; meaning: string; source: string }; subscriptions: Sub[] }
 type Due = { agency_id: string; agency_name: string; shop_id: string; local_day: number; subscriptions: Sub[] }
 
 // Contact address the push services see (VAPID requires one).
@@ -61,14 +62,9 @@ Deno.serve(async (req) => {
   let sent = 0
   let failed = 0
 
-  for (const r of due) {
-    const payload = JSON.stringify({
-      title: `${r.agency_name}: restock day`,
-      body: `${DAYS[r.local_day] ?? 'Today'} reminder. Check the stock and send the order.`,
-      url: `/admin/agencies/${r.agency_id}`,
-      tag: `restock-${r.agency_id}`,
-    })
-    await Promise.all(r.subscriptions.map(async (s) => {
+  async function deliver(subs: Sub[], message: Record<string, string>) {
+    const payload = JSON.stringify(message)
+    await Promise.all(subs.map(async (s) => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -85,7 +81,29 @@ Deno.serve(async (req) => {
     }))
   }
 
+  for (const r of due) {
+    await deliver(r.subscriptions, {
+      title: `${r.agency_name}: restock day`,
+      body: `${DAYS[r.local_day] ?? 'Today'} reminder. Check the stock and send the order.`,
+      url: `/admin/agencies/${r.agency_id}`,
+      tag: `restock-${r.agency_id}`,
+    })
+  }
+
+  // A problem with the quotes must never stop the restock reminders above.
+  const { data: mornings, error: morningError } = await sb.rpc('claim_morning_quotes')
+  if (morningError) console.error('claim_morning_quotes failed', morningError.message)
+  for (const m of (mornings ?? []) as Morning[]) {
+    const { verse, meaning, source } = m.quote
+    await deliver(m.subscriptions, {
+      title: `🌅 காலை வணக்கம், ${m.user_name}!`,
+      body: `${verse ? verse + '\n\n' : ''}${meaning}\n— ${source}`,
+      url: '/admin/morning',
+      tag: 'good-morning',
+    })
+  }
+
   if (dead.length) await sb.rpc('prune_push_subscriptions', { p_endpoints: dead })
 
-  return Response.json({ reminders: due.length, sent, failed, pruned: dead.length })
+  return Response.json({ reminders: due.length, mornings: mornings?.length ?? 0, sent, failed, pruned: dead.length })
 })

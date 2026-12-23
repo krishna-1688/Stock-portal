@@ -20,6 +20,7 @@ import AdminAgencies from './pages/admin/AdminAgencies.jsx'
 import AgencyDetail from './pages/admin/AgencyDetail.jsx'     
 import History from './pages/admin/History.jsx'
 import Reminders from './pages/admin/Reminders.jsx'
+import Morning from './pages/admin/Morning.jsx'
 import SubmissionDetail from './pages/admin/SubmissionDetail.jsx'
 
 // Super Admin
@@ -104,6 +105,7 @@ export default function App() {
       <Route path="/admin/agencies"  element={<ProtectedRoute roles={['admin','super_admin']}><AdminAgencies /></ProtectedRoute>} />
       <Route path="/admin/agencies/:agencyId" element={<ProtectedRoute roles={['admin','super_admin']}><AgencyDetail /></ProtectedRoute>} />
       <Route path="/admin/reminders" element={<ProtectedRoute roles={['admin','super_admin']}><Reminders /></ProtectedRoute>} />
+      <Route path="/admin/morning"   element={<ProtectedRoute roles={['admin','super_admin']}><Morning /></ProtectedRoute>} />
       <Route path="/admin/history"   element={<ProtectedRoute roles={['admin','super_admin']}><History /></ProtectedRoute>} />
       <Route path="/admin/history/:submissionId" element={<ProtectedRoute roles={['admin','super_admin']}><SubmissionDetail /></ProtectedRoute>} />
 
