@@ -80,6 +80,9 @@ by step, with what you should see at each step.
 - Per agency: the latest stock with low items highlighted, plus an order builder (quantity + unit).
 - **Send on WhatsApp** opens a neatly formatted order to the agency's WhatsApp number, and the
   order is saved to history automatically.
+- **Restock reminders**: set the days and time you order from each supplier (e.g. Monday for Parle).
+  Your phone gets a push notification then, skipped if that order was already sent that day.
+  Setup: [`db/README.md`](db/README.md#006-steps-restock-reminders-with-push-notifications).
 
 **Super Admin: running the shop**
 - Manage staff and admin accounts (create, edit role, reset password, deactivate).
@@ -158,7 +161,7 @@ npm run test:db
 ```
 
 No Supabase account needed. The suite builds a local Postgres replica of the production schema,
-applies every migration, and runs **190+ checks**, including:
+applies every migration, and runs **250+ checks**, including:
 
 - existing data is byte-identical after each migration, and the old app keeps working;
 - **cross-shop attacks**: a second shop trying to read, edit or delete the first shop's data
@@ -189,7 +192,10 @@ src/
   tour/                         guided demo (demo shop only, loaded on demand)
   services/                     one file per area; every call is supabase.rpc(...)
   context/authContext.jsx       session, current user and shop
-  utils/                        session storage, per-user drafts
+  utils/                        session storage, per-user drafts, push helpers
+  sw.js                         service worker: offline shell + reminder notifications
+supabase/functions/
+  send-reminders/               sends the due reminder pushes (called every 5 min by pg_cron)
 db/
   00x_*.sql  rollback_*.sql     migrations (one transaction each) and their undo scripts
   tests/                        PGlite test suites (npm run test:db)

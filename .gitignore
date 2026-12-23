@@ -28,3 +28,6 @@ dist-ssr
 .env.local
 .env.*.local
 dev-dist
+
+# Supabase CLI
+supabase/.temp
