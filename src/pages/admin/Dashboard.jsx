@@ -113,14 +113,15 @@ export default function AdminDashboard() {
           {[
             { label: 'Agency Status', desc: 'See which agencies submitted today', path: '/admin/status', color: '#1B5E37' },
             { label: 'Submission History', desc: 'Browse all past stock entries', path: '/admin/history', color: '#7C3AED' },
+            { label: 'Restock Reminders', desc: 'Get reminded on each supplier\'s ordering days', path: '/admin/reminders', color: '#EA580C' },
           ].map(item => (
             <button key={item.path} onClick={() => navigate(item.path)}
               className="group bg-white rounded-2xl border border-slate-100 px-4 py-3.5 flex items-center gap-3 shadow-sm hover:shadow-md active:scale-[0.98] transition-all w-full text-left">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: item.color + '15' }}>
                 <svg className="w-4 h-4" style={{ color: item.color }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  {item.label === 'Agency Status'
-                    ? <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    : <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>}
+                  {item.label === 'Agency Status' && <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>}
+                  {item.label === 'Submission History' && <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>}
+                  {item.label === 'Restock Reminders' && <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>}
                 </svg>
               </div>
               <div className="flex-1 min-w-0">
