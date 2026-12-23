@@ -34,3 +34,8 @@ input[type='number']::-webkit-outer-spin-button { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .sp-tour-ring, .sp-tour-bob-down, .sp-tour-bob-up, .sp-tour-in, .sp-tour-pop, .sp-tour-shake, .sp-tour-blink { animation: none }
 }
+
+/* Good-morning page */
+@keyframes sp-sunrise { from { transform: translate(-50%, 160px); opacity: 0.4 } to { transform: translate(-50%, 0); opacity: 1 } }
+.sp-sunrise { animation: sp-sunrise 1.8s ease-out both }
+@media (prefers-reduced-motion: reduce) { .sp-sunrise { animation: none } }

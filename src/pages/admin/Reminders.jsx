@@ -7,6 +7,7 @@ import {
 } from '../../utils/push'
 import Spinner from '../../components/ui/spinner'
 import Alert from '../../components/ui/alert'
+import MorningCard from '../../components/MorningCard'
 import AdminBottomNav from '../../components/layout/AdminBottomNav'
 
 // ISO weekdays: 1 = Monday ... 7 = Sunday
@@ -223,6 +224,8 @@ export default function Reminders() {
               onEnable={() => runPush(enablePush)}
               onDisable={() => runPush(disablePush)}
               onTest={() => showTestNotification().catch(e => setPushError(e.message))} />}
+
+        <MorningCard phoneOn={pushState === 'on'} isDemo={isDemo} />
 
         <p className="text-xs font-medium text-slate-400 uppercase tracking-widest mt-2">Suppliers</p>
         {loading ? <div className="flex justify-center py-12"><Spinner /></div>

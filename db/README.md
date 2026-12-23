@@ -13,6 +13,7 @@ change to them, in order.
 | `005_demo_shop_and_ip_rate_limit.sql` | Public demo shop "Demo Mart" + per-IP login rate limit. | Yes, after 003 |
 | `006_restock_reminders_push.sql` | Per-supplier restock reminders (days + time) and push-notification phones. | Yes, after 005, then follow the 006 steps |
 | `007_security_hardening.sql` | New passwords need 8+ characters; fixed `search_path` on helper functions. | Yes, after 006 |
+| `008_morning_quote.sql` | Good-morning notification with a daily motivating quote, per person, off by default. | Yes, after 006, then redeploy `send-reminders` |
 | `004_remove_legacy_login.sql` | Removes the old unprotected `login()` / `platform_login()`. | Yes, about 1 week after 003 |
 | `rollback_001.sql` | Emergency undo of 001. Refuses to run once a second shop exists. | Only if something goes wrong |
 | `rollback_003.sql` | Emergency undo of 003 (deletes WhatsApp order history). | Only if something goes wrong |
