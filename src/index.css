@@ -39,3 +39,10 @@ input[type='number']::-webkit-outer-spin-button { opacity: 1; }
 @keyframes sp-sunrise { from { transform: translate(-50%, 160px); opacity: 0.4 } to { transform: translate(-50%, 0); opacity: 1 } }
 .sp-sunrise { animation: sp-sunrise 1.8s ease-out both }
 @media (prefers-reduced-motion: reduce) { .sp-sunrise { animation: none } }
+
+/* Quote of the day on the dashboards */
+@keyframes sp-hero-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes sp-hero-sun { from { opacity: 0; transform: translateY(60px) } to { opacity: 1; transform: none } }
+.sp-hero-in { animation: sp-hero-in 0.6s ease-out both }
+.sp-hero-sun { animation: sp-hero-sun 1.6s ease-out both }
+@media (prefers-reduced-motion: reduce) { .sp-hero-in, .sp-hero-sun { animation: none } }

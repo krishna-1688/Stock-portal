@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/authContext'
 import { getMorning } from '../../services/reminderService'
-
-function greeting() {
-  const h = new Date().getHours()
-  if (h < 12) return ['காலை வணக்கம்', 'Good morning']
-  if (h < 16) return ['மதிய வணக்கம்', 'Good afternoon']
-  return ['மாலை வணக்கம்', 'Good evening']
-}
+import { greeting } from '../../utils/greeting'
 
 // Opened from the good-morning notification.
 export default function Morning() {
