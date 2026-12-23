@@ -38,6 +38,19 @@ ships with migration 003 / the `multi-tenant` branch · **Open**, needs a decisi
 | 23 | Medium | Public demo with published passwords | Mitigated (005) |
 | 24 | Low | Real client's shop name visible in the public repo | Decide |
 
+## Update, 2026-12-23
+
+- #4 closed: `004` is live, so the old logins without brute-force protection are gone.
+- #8 closed: the Content-Security-Policy is now enforced (checked in a browser on every main page).
+- #14 closed: `007` requires 8 characters for new passwords. Existing passwords still work.
+- #15: dependencies updated, production packages report 0 known vulnerabilities.
+- Live functions were compared with this repository: identical.
+- Restock reminders (006): phones can only be registered at real browser push services, so the sender
+  can't be pointed at another address; keys and the job password live in Supabase Vault; logout
+  unregisters the phone.
+- Still open: #6 real backups, #7 owner password, #9 hashed session tokens, #10 audit log,
+  #19 old backup schema, #24 client name in the public repository.
+
 ## Details
 
 ### 1. Unauthenticated submission RPCs (Critical, fixed live)

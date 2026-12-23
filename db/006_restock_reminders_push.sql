@@ -139,6 +139,11 @@ begin
   if exists (select 1 from shops where id = me.shop_id and code = 'demo') then
     raise exception 'Notifications are not available in the demo';
   end if;
+  -- The sender will POST to this address, so accept only the real browser push
+  -- services (Chrome/Android, Firefox, Safari/iPhone, Edge), never an arbitrary URL.
+  if p_endpoint is null or p_endpoint !~ '^https://(([a-z0-9-]+\.)+(googleapis\.com|google\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com))/' then
+    raise exception 'This browser''s notification service is not supported';
+  end if;
   -- the same browser can belong to someone else after a logout/login: the endpoint is unique
   delete from push_subscriptions where endpoint = p_endpoint and user_id <> me.user_id;
   if (select count(*) from push_subscriptions where user_id = me.user_id and endpoint <> p_endpoint) >= 10 then
@@ -226,13 +231,72 @@ begin
 end;
 $$;
 
+-- The key pair that signs notifications and the password for the 5-minute job live
+-- encrypted in Supabase Vault. Nobody has to copy them, and they are never in the code.
+
+-- Public half of the key pair (safe to share). Null until the sender has run once.
+create function public.get_push_public_key(p_token uuid)
+returns text language plpgsql security definer set search_path = public
+as $$
+declare v text;
+begin
+  perform 1 from _auth(p_token, array['admin','super_admin']);
+  select decrypted_secret into v from vault.decrypted_secrets where name = 'stock_portal_vapid_public';
+  return v;
+end;
+$$;
+
+create function public.check_reminder_secret(p_secret text)
+returns boolean language plpgsql security definer set search_path = public, extensions
+as $$
+declare v text;
+begin
+  select decrypted_secret into v from vault.decrypted_secrets where name = 'stock_portal_reminder_job';
+  -- compare digests, so the time taken says nothing about the secret
+  return v is not null and p_secret is not null and digest(v, 'sha256') = digest(p_secret, 'sha256');
+end;
+$$;
+
+create function public.get_push_keys()
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare v_pub text; v_priv text;
+begin
+  select decrypted_secret into v_pub  from vault.decrypted_secrets where name = 'stock_portal_vapid_public';
+  select decrypted_secret into v_priv from vault.decrypted_secrets where name = 'stock_portal_vapid_private';
+  if v_pub is null or v_priv is null then return null; end if;
+  return jsonb_build_object('public', v_pub, 'private', v_priv);
+end;
+$$;
+
+-- Stores the first key pair and returns the one in use; never overwrites it
+-- (a new pair would silently disconnect every phone).
+create function public.init_push_keys(p_public text, p_private text)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('stock_portal_vapid'));
+  if get_push_keys() is null then
+    perform vault.create_secret(p_public,  'stock_portal_vapid_public',  'Restock reminders: public push key');
+    perform vault.create_secret(p_private, 'stock_portal_vapid_private', 'Restock reminders: private push key');
+  end if;
+  return get_push_keys();
+end;
+$$;
+
 revoke all on function public.claim_due_reminders()              from public, anon, authenticated;
 revoke all on function public.prune_push_subscriptions(text[])   from public, anon, authenticated;
+revoke all on function public.check_reminder_secret(text)        from public, anon, authenticated;
+revoke all on function public.get_push_keys()                    from public, anon, authenticated;
+revoke all on function public.init_push_keys(text, text)         from public, anon, authenticated;
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then
     grant execute on function public.claim_due_reminders()            to service_role;
     grant execute on function public.prune_push_subscriptions(text[]) to service_role;
+    grant execute on function public.check_reminder_secret(text)      to service_role;
+    grant execute on function public.get_push_keys()                  to service_role;
+    grant execute on function public.init_push_keys(text, text)       to service_role;
   end if;
 end $$;
 

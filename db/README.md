@@ -12,6 +12,7 @@ change to them, in order.
 | `003_whatsapp_orders_and_hardening.sql` | WhatsApp order history, login lockout, bcrypt cost 10, size limits. | Yes, after the new frontend is live |
 | `005_demo_shop_and_ip_rate_limit.sql` | Public demo shop "Demo Mart" + per-IP login rate limit. | Yes, after 003 |
 | `006_restock_reminders_push.sql` | Per-supplier restock reminders (days + time) and push-notification phones. | Yes, after 005, then follow the 006 steps |
+| `007_security_hardening.sql` | New passwords need 8+ characters; fixed `search_path` on helper functions. | Yes, after 006 |
 | `004_remove_legacy_login.sql` | Removes the old unprotected `login()` / `platform_login()`. | Yes, about 1 week after 003 |
 | `rollback_001.sql` | Emergency undo of 001. Refuses to run once a second shop exists. | Only if something goes wrong |
 | `rollback_003.sql` | Emergency undo of 003 (deletes WhatsApp order history). | Only if something goes wrong |
@@ -103,31 +104,22 @@ It is skipped when that supplier's order was already sent the same day.
 
 1. Run `006_restock_reminders_push.sql` in the SQL Editor. Expect "Success".
    Nothing existing is changed: it only adds tables and functions.
-2. **Generate the key pair** (once, on your computer):
-   ```
-   npx web-push generate-vapid-keys
-   ```
-   The **public** key goes in the frontend, the **private** key stays in Supabase. Never commit either.
-3. **Frontend:** in Vercel → Settings → Environment Variables add
-   `VITE_VAPID_PUBLIC_KEY` = the public key, then redeploy. Notifications stay off
-   (and the screen says so) while it is empty.
-4. **Sender function** (Supabase CLI, once per change to the function):
-   ```
-   supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:you@example.com CRON_SECRET=<long random string>
-   supabase functions deploy send-reminders --no-verify-jwt
-   ```
-   It is protected by `CRON_SECRET`, not by a login, so the cron job below can call it.
-5. **Run it every 5 minutes.** Supabase → **Database → Extensions** → enable **pg_cron** and
-   **pg_net**, then run once (fill in your project ref and the same `CRON_SECRET`):
+2. Deploy the sender: `supabase functions deploy send-reminders --no-verify-jwt`
+   (it checks its own job password instead of a user login).
+3. Supabase → **Database → Extensions** → enable **pg_cron** and **pg_net**, then run once
+   (fill in the project ref). The job password is generated into Supabase Vault, so nobody sees or copies it:
    ```sql
-   select cron.schedule('send-restock-reminders', '*/5 * * * *', $$
+   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'stock_portal_reminder_job');
+   select cron.schedule('send-restock-reminders', '*/5 * * * *', $job$
      select net.http_post(
        url     := 'https://YOUR-PROJECT-REF.supabase.co/functions/v1/send-reminders',
-       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'YOUR_CRON_SECRET'),
-       body    := '{}'::jsonb) $$);
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret',
+         (select decrypted_secret from vault.decrypted_secrets where name = 'stock_portal_reminder_job')),
+       body    := '{}'::jsonb, timeout_milliseconds := 30000) $job$);
    ```
-   To stop it: `select cron.unschedule('send-restock-reminders');`
-6. On each phone: open the app → **Restock Reminders** → **Turn on notifications**, then **Send a test**.
+   The first run creates the notification key pair in Vault. Don't delete it: every phone would
+   have to turn notifications on again. To stop the job: `select cron.unschedule('send-restock-reminders');`
+4. On each phone: open the app → **Restock Reminders** → **Turn on notifications**, then **Send a test**.
    On iPhone this only works from the Home Screen icon (Share → Add to Home Screen, iOS 16.4 or later).
 
 How it behaves:
@@ -138,7 +130,8 @@ How it behaves:
 - Phones that unsubscribed or uninstalled the app are removed automatically.
 - The Supabase **free plan pauses a project after a week of inactivity**, which also stops
   the reminders. Use the Pro plan for a paying shop.
-- Check the last runs: `select * from cron.job_run_details order by start_time desc limit 5;`
+- Logging out on a phone stops its reminders.
+- Check the last runs: `select status_code, content, created from net._http_response order by id desc limit 5;`
   and the function's logs in Supabase → Edge Functions → send-reminders.
 
 ## Onboarding a new shop

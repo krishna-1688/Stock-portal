@@ -97,7 +97,7 @@ function AddUserModal({ open, onClose, onSuccess }) {
       setError('All fields are required.')
       return
     }
-    if (form.password.length < 6) { setError('Password must be at least 6 characters.'); return }
+    if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return }
     setLoading(true)
     setError('')
     try {
@@ -122,7 +122,7 @@ function AddUserModal({ open, onClose, onSuccess }) {
           <input className={inputCls} placeholder="e.g. ravi123" value={form.username} onChange={set('username')} autoCapitalize="none" />
         </Field>
         <Field label="Password">
-          <input className={inputCls} type="password" placeholder="Min. 6 characters" value={form.password} onChange={set('password')} />
+          <input className={inputCls} type="password" placeholder="Min. 8 characters" value={form.password} onChange={set('password')} />
         </Field>
         <Field label="Role">
           <select className={inputCls} value={form.role} onChange={set('role')}>
@@ -202,7 +202,7 @@ function ResetPasswordModal({ open, onClose, onSuccess, user }) {
   useEffect(() => { if (open) { setPassword(''); setConfirm(''); setError('') } }, [open])
 
   const handleSubmit = async () => {
-    if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
+    if (password.length < 8) { setError('Password must be at least 8 characters.'); return }
     if (password !== confirm) { setError('Passwords do not match.'); return }
     setLoading(true)
     setError('')
@@ -225,7 +225,7 @@ function ResetPasswordModal({ open, onClose, onSuccess, user }) {
         </p>
         {error && <Alert type="error" message={error} />}
         <Field label="New Password">
-          <input className={inputCls} type="password" placeholder="Min. 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input className={inputCls} type="password" placeholder="Min. 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <Field label="Confirm Password">
           <input className={inputCls} type="password" placeholder="Repeat password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />

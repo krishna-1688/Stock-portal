@@ -47,7 +47,7 @@ function PhoneCard({ state, busy, error, onEnable, onDisable, onTest }) {
   const messages = {
     unsupported: 'This browser cannot show notifications. Open Stock Portal in Chrome on an Android phone, or install it to the Home Screen.',
     'needs-install': 'On iPhone, notifications only work from the Home Screen icon. Tap Share, then "Add to Home Screen". Open Stock Portal from there and come back to this page.',
-    'not-configured': 'Notifications are not set up on this server yet. The server key (VITE_VAPID_PUBLIC_KEY) is missing.',
+    'not-configured': 'Notifications are not set up on this server yet. Please contact support.',
     blocked: 'Notifications are blocked for this app. Allow them in your phone or browser settings for this site, then reload this page.',
   }
 

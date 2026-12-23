@@ -36,3 +36,7 @@ export const removePushSubscription = async (endpoint) =>
     p_token: getToken(),
     p_endpoint: endpoint,
   }))
+
+// Public key the browser needs to subscribe (null until the sender is set up).
+export const getPushPublicKey = async () =>
+  unwrap(await supabase.rpc('get_push_public_key', { p_token: getToken() }))

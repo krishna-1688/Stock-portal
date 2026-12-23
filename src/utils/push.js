@@ -1,9 +1,11 @@
 // Web push helpers for restock reminders.
-import { savePushSubscription, removePushSubscription } from '../services/reminderService'
+import { savePushSubscription, removePushSubscription, getPushPublicKey } from '../services/reminderService'
 
-const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY
-
-export const pushConfigured = () => Boolean(VAPID_PUBLIC_KEY)
+let publicKey = null
+async function loadPublicKey() {
+  publicKey ??= await getPushPublicKey()
+  return publicKey
+}
 
 export function pushSupported() {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -54,7 +56,7 @@ async function currentSubscription() {
 export async function getPushState() {
   if (!pushSupported()) return isIos() && !isInstalled() ? 'needs-install' : 'unsupported'
   if (isIos() && !isInstalled()) return 'needs-install'
-  if (!pushConfigured()) return 'not-configured'
+  if (!(await loadPublicKey().catch(() => null))) return 'not-configured'
   if (Notification.permission === 'denied') return 'blocked'
   if (Notification.permission !== 'granted') return 'off'
   const { sub } = await currentSubscription()
@@ -67,7 +69,9 @@ export async function enablePush() {
     throw new Error('Notifications were not allowed. Allow them for this app in your phone or browser settings, then try again.')
   }
   const reg = await readyRegistration()
-  const key = keyToBytes(VAPID_PUBLIC_KEY)
+  const publicKeyText = await loadPublicKey()
+  if (!publicKeyText) throw new Error('Notifications are not set up on the server yet.')
+  const key = keyToBytes(publicKeyText)
   let sub = await reg.pushManager.getSubscription()
   // a phone subscribed under an older server key must be re-created
   if (sub && !sameKey(sub.options?.applicationServerKey, key)) {
@@ -88,9 +92,21 @@ export async function disablePush() {
 // Re-save this phone for whoever is logged in now (a phone can change hands, and
 // push services sometimes rotate endpoints). Quietly does nothing when not enabled.
 export async function refreshPushSubscription() {
-  if (!pushSupported() || !pushConfigured() || Notification.permission !== 'granted') return
+  if (!pushSupported() || Notification.permission !== 'granted') return
   const { sub } = await currentSubscription()
   if (sub) await savePushSubscription(sub).catch(() => {})
+}
+
+// On logout: this phone must stop getting the shop's reminders. Never blocks logout.
+export async function forgetPushOnLogout() {
+  try {
+    if (!pushSupported() || Notification.permission !== 'granted') return
+    const reg = await navigator.serviceWorker.getRegistration()
+    const sub = await reg?.pushManager.getSubscription()
+    if (!sub) return
+    await removePushSubscription(sub.endpoint).catch(() => {})
+    await sub.unsubscribe()
+  } catch { /* logging out matters more */ }
 }
 
 export async function showTestNotification() {

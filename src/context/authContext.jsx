@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { loginRequest, logoutRequest, validateSessionRequest } from '../services/authService'
+import { forgetPushOnLogout } from '../utils/push'
 import { getToken, getStoredUser, saveSession, clearSession } from '../utils/session'
 
 const AuthContext = createContext(null)
@@ -66,6 +67,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
+    await forgetPushOnLogout()
     await logoutRequest(token).catch(() => {})
     clearSession()
     setToken(null)
