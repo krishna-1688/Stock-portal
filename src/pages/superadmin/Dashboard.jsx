@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/authContext'
 import { signInPath } from '../../utils/session'
 import { getSuperAdminCounts } from '../../services/stockService'
+import QuoteHero from '../../components/QuoteHero'
 import Spinner from '../../components/ui/spinner'
 
 export default function SuperDashboard() {
@@ -71,10 +72,12 @@ export default function SuperDashboard() {
 
       <div className="max-w-lg mx-auto px-4 pb-28 pt-5">
         {/* Greeting */}
+        {user?.shopCode !== 'demo' ? <QuoteHero name={user?.name} /> : (
         <div className="mb-5">
           <p className="text-xs text-slate-400">{dateStr}</p>
           <p className="text-xl font-semibold text-slate-900 mt-1">{greeting}, {user?.name?.split(' ')[0]}</p>
         </div>
+        )}
 
         {/* Stats grid */}
         <p className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-3">Overview</p>

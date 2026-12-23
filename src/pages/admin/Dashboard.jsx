@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/authContext'
 import { signInPath } from '../../utils/session'
 import { getAdminCounts, getAgencyStatus } from '../../services/stockService'
+import QuoteHero from '../../components/QuoteHero'
 import Spinner from '../../components/ui/spinner'
 import AdminBottomNav from '../../components/layout/AdminBottomNav'
 
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
   const [statusList, setStatusList] = useState([])
   const [loading, setLoading] = useState(true)
 
+  const isDemo = user?.shopCode === 'demo'
   const now = new Date()
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
@@ -64,8 +66,10 @@ export default function AdminDashboard() {
               <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
             </button>
           </div>
-          <p className="text-white/60 text-xs mb-1">{greeting}</p>
-          <p className="text-white text-xl font-semibold mb-4">{user?.name?.split(' ')[0]}</p>
+          {isDemo && <>
+            <p className="text-white/60 text-xs mb-1">{greeting}</p>
+            <p className="text-white text-xl font-semibold mb-4">{user?.name?.split(' ')[0]}</p>
+          </>}
           {!loading && statusList.length > 0 && (
             <div>
               <div className="flex justify-between text-xs text-white/60 mb-1.5">
@@ -90,7 +94,8 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pb-28 -mt-2">
+      <div className={`max-w-lg mx-auto px-4 pb-28 ${isDemo ? '-mt-2' : 'pt-4'}`}>
+        {!isDemo && <QuoteHero name={user?.name} />}
         {/* Stats */}
         <p className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-3 mt-5">Overview</p>
         {loading ? <div className="flex justify-center py-10"><Spinner /></div> : (
