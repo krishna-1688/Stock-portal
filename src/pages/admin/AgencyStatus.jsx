@@ -14,8 +14,9 @@ export default function AgencyStatus() {
     getAgencyStatus().then(d => setStatusList(d ?? [])).catch(console.error).finally(() => setLoading(false))
   }, [])
 
-  const submitted = statusList.filter(s => s.status === 'Updated')
-  const pending   = statusList.filter(s => s.status === 'Pending')
+  // 'Done' means counted today. The status column only says whether an agency was ever counted.
+  const submitted = statusList.filter(s => s.submitted_today)
+  const pending   = statusList.filter(s => !s.submitted_today)
   const pct       = statusList.length ? Math.round((submitted.length / statusList.length) * 100) : 0
   const filtered  = filter === 'submitted' ? submitted : filter === 'pending' ? pending : statusList
 
@@ -71,7 +72,7 @@ export default function AgencyStatus() {
         {loading ? <div className="flex justify-center py-16"><Spinner /></div> : (
           <div className="flex flex-col gap-2">
             {filtered.map(agency => {
-              const isUpdated = agency.status === 'Updated'
+              const isUpdated = !!agency.submitted_today
               return (
                 <div key={agency.agency_id}
                   className="bg-white rounded-2xl border border-slate-100 px-4 py-3.5 flex items-center gap-3 shadow-sm">
@@ -89,7 +90,13 @@ export default function AgencyStatus() {
                         {new Date(agency.last_updated_at).toLocaleString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
                       </p>
                     )}
-                    {!isUpdated && <p className="text-xs text-amber-500 mt-0.5">Not submitted yet</p>}
+                    {!isUpdated && (
+                      <p className="text-xs text-amber-500 mt-0.5">
+                        {agency.last_updated_at
+                          ? `Not counted today · last ${new Date(agency.last_updated_at).toLocaleDateString('en-IN', {day:'numeric',month:'short'})}`
+                          : 'Not counted yet'}
+                      </p>
+                    )}
                   </div>
                   <button onClick={() => navigate(`/admin/agencies/${agency.agency_id}`, {state:{agencyName:agency.agency_name}})}
                     className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 flex items-center justify-center transition-colors shrink-0">
